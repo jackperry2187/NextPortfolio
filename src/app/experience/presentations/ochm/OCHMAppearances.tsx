@@ -142,7 +142,7 @@ export const OCHMAppearances = () => {
     const sortedVideos = useMemo(() => sortVideos(sortKey, direction), [sortKey, direction]);
 
     return (
-        <div className="container mx-auto flex flex-col gap-6 p-3">
+        <div className="flex w-full flex-col gap-6 p-3">
             <p className="text-center text-sm text-slate-400">
                 Videos on the Ocean County Hive Mind YouTube channel (
                 <WebLink href={OCHM_CHANNEL_URL}>{OCHM_CHANNEL_HANDLE}</WebLink>) that I appear in.

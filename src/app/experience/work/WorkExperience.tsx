@@ -2,8 +2,8 @@ import { BBC, HiveMind, IDTech, Jenks, MonmouthResearcher, NovaGames, StemPlus, 
 
 export const WorkExperience = () => {
     return (
-        <div className="container mx-auto flex flex-col items-center justify-center pb-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="flex w-full flex-col items-center justify-center px-3 pb-6">
+            <div className="grid w-full grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                 <BBC />
                 <HiveMind />
                 <ThinkAlpha />
