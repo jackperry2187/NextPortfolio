@@ -8,6 +8,9 @@
 # testing
 /coverage
 
+# raw YouTube exports (may include unlisted/private videos) — see .github/skills/getOCHMAppearancesData
+/data/ochm/
+
 # database
 /prisma/db.sqlite
 /prisma/db.sqlite-journal
