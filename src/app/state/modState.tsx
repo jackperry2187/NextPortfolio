@@ -2,7 +2,10 @@
 
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
-import type { CurseforgeResponse, ModrinthResponse, ModStore } from "./modTypes";
+import type { CurseforgeInfo, ModrinthResponse, ModStore } from "./modTypes";
+
+// Every mod card requests stats on mount, so share one in-flight request between them.
+let curseforgeUpdate: Promise<void> | null = null;
 
 export const useModStore = create<ModStore>()(
     persist(
@@ -45,36 +48,21 @@ export const useModStore = create<ModStore>()(
                 return get().modrinth;
             },
             curseforge: null,
-            updateCurseforge: async () => {
-                const GentleReminders: CurseforgeResponse = await fetch(`https://api.curseforge.com/v1/mods/1124888`, {
-                    method: 'GET',
-                    headers: {
-                        'Accept': 'application/json',
-                        'x-api-key': "$2a$10$uzfm11K.3f8pYOYkvrnnt.Ugsj4.wsX4qutoD3w9OEfvtXn6/9kOi" // TODO: move to env
-                    }
-                }).then((res) => res.json() as Promise<CurseforgeResponse>);
-            
-                const Effigies: CurseforgeResponse = await fetch(`https://api.curseforge.com/v1/mods/1441117`, {
-                    method: 'GET',
-                    headers: {
-                        'Accept': 'application/json',
-                        'x-api-key': "$2a$10$uzfm11K.3f8pYOYkvrnnt.Ugsj4.wsX4qutoD3w9OEfvtXn6/9kOi" // TODO: move to env
-                    }
-                }).then((res) => res.json() as Promise<CurseforgeResponse>);
+            updateCurseforge: () => {
+                curseforgeUpdate ??= (async () => {
+                    const res = await fetch(`/api/curseforge`, {
+                        method: 'GET',
+                        headers: {
+                            'Accept': 'application/json',
+                        }
+                    });
+                    if (!res.ok) throw new Error(`CurseForge stats request failed with ${res.status}`);
 
-                const Epitheca: CurseforgeResponse = await fetch(`https://api.curseforge.com/v1/mods/1102378`, {
-                    method: 'GET',
-                    headers: {
-                        'Accept': 'application/json',
-                        'x-api-key': "$2a$10$uzfm11K.3f8pYOYkvrnnt.Ugsj4.wsX4qutoD3w9OEfvtXn6/9kOi" // TODO: move to env
-                    }
-                }).then((res) => res.json() as Promise<CurseforgeResponse>);
-
-                set({ curseforge: {
-                    GRDownloads: GentleReminders.data.downloadCount,
-                    EfDownloads: Effigies.data.downloadCount,
-                    EpDownloads: Epitheca.data.downloadCount
-                }, timestamp: Date.now() });
+                    set({ curseforge: await res.json() as CurseforgeInfo, timestamp: Date.now() });
+                })().finally(() => {
+                    curseforgeUpdate = null;
+                });
+                return curseforgeUpdate;
             },
             getCurseforge: async () => {
                 if (get().curseforge === null) await get().updateCurseforge();
