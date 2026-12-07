@@ -4,12 +4,13 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import CaretDown from '~/components/icons/CaretDown';
 
-export type ProjectView = 'modding' | 'web' | 'legacy';
+export type ProjectView = 'modding' | 'web' | 'steam' | 'legacy';
 export type LegacyView = 'planetminecraft' | 'youtube' | 'music';
 
 const PROJECT_TABS: { id: Exclude<ProjectView, 'legacy'>; label: string }[] = [
   { id: 'modding', label: 'Modding Projects' },
   { id: 'web', label: 'Web Projects' },
+  { id: 'steam', label: 'Steam Completion' },
 ];
 
 const LEGACY_TABS: { id: LegacyView; label: string }[] = [
@@ -21,6 +22,7 @@ const LEGACY_TABS: { id: LegacyView; label: string }[] = [
 const PROJECT_PATHS: Record<Exclude<ProjectView, 'legacy'>, string> = {
   modding: '/projects/modding',
   web: '/projects/web',
+  steam: '/projects/steam',
 };
 
 const LEGACY_PATHS: Record<LegacyView, string> = {
@@ -35,6 +37,7 @@ const projectViewFromPathname = (pathname: string | null): ProjectView => {
   const normalizedPathname = normalizePathname(pathname);
 
   if (normalizedPathname === '/projects/web') return 'web';
+  if (normalizedPathname === '/projects/steam') return 'steam';
   if (normalizedPathname.startsWith('/projects/legacy/')) return 'legacy';
   return 'modding';
 };
@@ -58,10 +61,12 @@ const tabClasses = (active: boolean) =>
 export const ProjectViewManager = ({
   moddingContent,
   webContent,
+  steamContent,
   legacyContent,
 }: {
   moddingContent: React.ReactNode;
   webContent: React.ReactNode;
+  steamContent: React.ReactNode;
   legacyContent: Record<LegacyView, React.ReactNode>;
 }) => {
   const pathname = usePathname();
@@ -93,7 +98,7 @@ export const ProjectViewManager = ({
   return (
     <div className="py-1 w-full">
       <div className="w-full mb-8 border-b border-slate-700">
-        <div className="flex justify-center">
+        <div className="flex flex-wrap justify-center">
           {PROJECT_TABS.map((tab) => (
             <Link
               key={tab.id}
@@ -150,6 +155,7 @@ export const ProjectViewManager = ({
 
       {currentView === 'modding' && moddingContent}
       {currentView === 'web' && webContent}
+      {currentView === 'steam' && steamContent}
       {currentView === 'legacy' && legacyContent[currentLegacyView]}
     </div>
   );

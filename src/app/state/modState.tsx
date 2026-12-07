@@ -38,7 +38,7 @@ export const useModStore = create<ModStore>()(
                     EfFollowers: Effigies.followers,
                     EpDownloads: Epitheca.downloads,
                     EpFollowers: Epitheca.followers
-                }});
+                }, timestamp: Date.now() });
             },
             getModrinth: async () => {
                 if (get().modrinth === null) await get().updateModrinth();
@@ -74,7 +74,7 @@ export const useModStore = create<ModStore>()(
                     GRDownloads: GentleReminders.data.downloadCount,
                     EfDownloads: Effigies.data.downloadCount,
                     EpDownloads: Epitheca.data.downloadCount
-                }});
+                }, timestamp: Date.now() });
             },
             getCurseforge: async () => {
                 if (get().curseforge === null) await get().updateCurseforge();

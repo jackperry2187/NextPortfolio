@@ -4,12 +4,12 @@ import { useShallow } from "zustand/shallow";
 import { useModStore } from "../../state/modState";
 import { type ModStatKeys } from "./moddingProjectsData";
 
-const Stat = ({
+export const Stat = ({
   label,
   value,
 }: Readonly<{
   label: string;
-  value: number | "Loading";
+  value: number | string;
 }>) => {
   return (
     <div className="flex flex-col items-center">
