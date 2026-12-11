@@ -2,6 +2,7 @@ import { ProjectViewManager } from "./ProjectViewManager";
 import { MusicProjects } from "./legacy/music/MusicProjects";
 import { PlanetMinecraftProjects } from "./legacy/planetminecraft/PlanetMinecraftProjects";
 import { YouTubeProjects } from "./legacy/youtube/YouTubeProjects";
+import { LichessStats } from "./lichess/LichessStats";
 import { ModdingProjects } from "./modding/ModdingProjects";
 import { SteamCompletion } from "./steam/SteamCompletion";
 import { WebProjects } from "./web/WebProjects";
@@ -12,6 +13,7 @@ const Projects = () => (
       moddingContent={<ModdingProjects />}
       webContent={<WebProjects />}
       steamContent={<SteamCompletion />}
+      lichessContent={<LichessStats />}
       legacyContent={{
         planetminecraft: <PlanetMinecraftProjects />,
         youtube: <YouTubeProjects />,

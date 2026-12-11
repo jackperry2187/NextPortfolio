@@ -4,13 +4,14 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import CaretDown from '~/components/icons/CaretDown';
 
-export type ProjectView = 'modding' | 'web' | 'steam' | 'legacy';
+export type ProjectView = 'modding' | 'web' | 'steam' | 'lichess' | 'legacy';
 export type LegacyView = 'planetminecraft' | 'youtube' | 'music';
 
 const PROJECT_TABS: { id: Exclude<ProjectView, 'legacy'>; label: string }[] = [
   { id: 'modding', label: 'Modding Projects' },
   { id: 'web', label: 'Web Projects' },
   { id: 'steam', label: 'Steam Completion' },
+  { id: 'lichess', label: 'Lichess Stats' },
 ];
 
 const LEGACY_TABS: { id: LegacyView; label: string }[] = [
@@ -23,6 +24,7 @@ const PROJECT_PATHS: Record<Exclude<ProjectView, 'legacy'>, string> = {
   modding: '/projects/modding',
   web: '/projects/web',
   steam: '/projects/steam',
+  lichess: '/projects/lichess',
 };
 
 const LEGACY_PATHS: Record<LegacyView, string> = {
@@ -38,6 +40,7 @@ const projectViewFromPathname = (pathname: string | null): ProjectView => {
 
   if (normalizedPathname === '/projects/web') return 'web';
   if (normalizedPathname === '/projects/steam') return 'steam';
+  if (normalizedPathname === '/projects/lichess') return 'lichess';
   if (normalizedPathname.startsWith('/projects/legacy/')) return 'legacy';
   return 'modding';
 };
@@ -62,11 +65,13 @@ export const ProjectViewManager = ({
   moddingContent,
   webContent,
   steamContent,
+  lichessContent,
   legacyContent,
 }: {
   moddingContent: React.ReactNode;
   webContent: React.ReactNode;
   steamContent: React.ReactNode;
+  lichessContent: React.ReactNode;
   legacyContent: Record<LegacyView, React.ReactNode>;
 }) => {
   const pathname = usePathname();
@@ -156,6 +161,7 @@ export const ProjectViewManager = ({
       {currentView === 'modding' && moddingContent}
       {currentView === 'web' && webContent}
       {currentView === 'steam' && steamContent}
+      {currentView === 'lichess' && lichessContent}
       {currentView === 'legacy' && legacyContent[currentLegacyView]}
     </div>
   );
