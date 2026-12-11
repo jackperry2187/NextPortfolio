@@ -1,5 +1,6 @@
 'use client';
 
+import Image from "next/image";
 import { useMemo, useState } from "react";
 import { Card, CardBody, CardTitle } from "~/components/Card";
 import CaretDown from "~/components/icons/CaretDown";
@@ -21,6 +22,14 @@ const SORT_OPTIONS: { key: SortKey; label: string; directions: Record<SortDirect
     { key: "views", label: "Views", directions: { desc: "Highest first", asc: "Lowest first" } },
 ];
 
+// Kept here rather than in ochmVideosData.ts because that file is generated.
+const FEATURED_VIDEO_ID = "ExXpEPuD1TY";
+const FEATURED_VIDEO_DESCRIPTION =
+    "Although this isn't the most viewed or best game I've played, it has everything I care about: wonderful narration from my friends and colleagues Victor and Sparky, kind words sending me off to better places, a showcase of my intricate thinking in high-pressure situations (referred to as \"4D chess and checkmate\" by Sparky), playing an uncommon and extremely fun deck, and least importantly, me actually winning.";
+
+const featuredVideo = ochmVideosData.find((video) => video.id === FEATURED_VIDEO_ID);
+const listedVideos = ochmVideosData.filter((video) => video.id !== FEATURED_VIDEO_ID);
+
 const totals = ochmVideosData.reduce(
     (acc, video) => ({
         views: acc.views + (video.stats?.views ?? 0),
@@ -41,11 +50,11 @@ const formatRuntime = (totalSeconds: number) => {
 const sortVideos = (key: SortKey, direction: SortDirection) => {
     // The data file is already newest-first, so date sorting only needs to reverse it.
     if (key === "date") {
-        return direction === "desc" ? ochmVideosData : [...ochmVideosData].reverse();
+        return direction === "desc" ? listedVideos : [...listedVideos].reverse();
     }
 
     // Videos without stats always sink to the bottom, whichever direction is chosen.
-    return [...ochmVideosData].sort((a, b) => {
+    return [...listedVideos].sort((a, b) => {
         if (!a.stats || !b.stats) return (a.stats ? 0 : 1) - (b.stats ? 0 : 1);
         return direction === "desc" ? b.stats.views - a.stats.views : a.stats.views - b.stats.views;
     });
@@ -136,6 +145,50 @@ const OCHMCard = (
     );
 }
 
+const FeaturedVideo = (
+    {
+        video,
+    }: Readonly<{
+        video: OCHMVideoData;
+    }>
+) => {
+    return (
+        <section
+            className="flex flex-col gap-4 rounded-xl border-2 border-purple-400 bg-purple-400/10 p-4 shadow-[0_0_12px_rgba(192,132,252,0.25)]"
+        >
+            <h3 className="text-2xl text-purple-300">Featured Video</h3>
+            <div className="flex flex-col gap-5 md:flex-row">
+                <a
+                    href={video.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="relative aspect-video w-full shrink-0 overflow-hidden rounded-lg md:w-2/5"
+                >
+                    <Image
+                        src={video.thumbnail}
+                        alt={video.title}
+                        fill
+                        priority
+                        className="object-cover transition-transform duration-300 hover:scale-105"
+                        sizes="(max-width: 768px) 100vw, 40vw"
+                    />
+                </a>
+                <div className="flex flex-col gap-3">
+                    <h4 className="text-xl text-slate-100">
+                        <WebLink href={video.url}>{video.title}</WebLink>
+                    </h4>
+                    <p className="text-sm text-slate-400">
+                        {video.duration} · Uploaded {formatDate(video.uploadedAt)}
+                        {video.stats &&
+                            ` · ${video.stats.views.toLocaleString()} views · ${video.stats.likes.toLocaleString()} likes`}
+                    </p>
+                    <p className="text-slate-200">{FEATURED_VIDEO_DESCRIPTION}</p>
+                </div>
+            </div>
+        </section>
+    );
+}
+
 export const OCHMAppearances = () => {
     const [sortKey, setSortKey] = useState<SortKey>("date");
     const [direction, setDirection] = useState<SortDirection>("desc");
@@ -149,6 +202,8 @@ export const OCHMAppearances = () => {
                 Stats as of {OCHM_STATS_AS_OF}
                 {missingStatsCount > 0 && ` (${missingStatsCount} without stats are excluded from totals)`}.
             </p>
+
+            {featuredVideo && <FeaturedVideo video={featuredVideo} />}
 
             <div className="flex flex-col gap-4 rounded-xl border-2 border-slate-500 bg-slate-800/40 p-4">
                 <div className="flex flex-wrap justify-center gap-x-10 gap-y-4">
