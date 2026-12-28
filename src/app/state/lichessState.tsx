@@ -2,6 +2,7 @@
 
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
+import { fetchLichessSummary } from "../projects/lichess/lichessSummary";
 import type { LichessSummaryResponse } from "../projects/lichess/lichessTypes";
 
 const CACHE_DURATION_MS = 1000 * 60 * 60 * 6;
@@ -24,9 +25,17 @@ export const useLichessStore = create<LichessStore>()(
             timestamp: 0,
             updateSummary: () => {
                 inFlightUpdate ??= (async () => {
-                    const res = await fetch("/api/lichess");
-                    if (!res.ok) throw new Error(`Lichess summary request failed with ${res.status}`);
-                    set({ summary: (await res.json()) as LichessSummaryResponse, timestamp: Date.now() });
+                    let summary: LichessSummaryResponse;
+                    try {
+                        const res = await fetch("/api/lichess");
+                        if (!res.ok) throw new Error(`Lichess summary request failed with ${res.status}`);
+                        summary = (await res.json()) as LichessSummaryResponse;
+                    } catch (error) {
+                        // Lichess may throttle the server's shared cloud IP, so retry from the visitor's browser.
+                        console.warn("Falling back to fetching Lichess data directly", error);
+                        summary = await fetchLichessSummary();
+                    }
+                    set({ summary, timestamp: Date.now() });
                 })().finally(() => {
                     inFlightUpdate = null;
                 });
